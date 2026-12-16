@@ -5,7 +5,12 @@ use model\Type;
 
 /**
  * API REST proposant l'accès aux types de matériel
- * @version 20261015
+ *
+ * Routes : GET /types, GET /types/{id}, POST /types,
+ * PUT /types/{id}, DELETE /types/{id}
+ *
+ * @author Samson HOUNDEGLA
+ * @version 20261216
  */
 class TypeApi extends Api {
     
@@ -43,6 +48,17 @@ class TypeApi extends Api {
     }
     
     /**
+     * Envoie une réponse d'erreur JSON avec le code HTTP demandé
+     * @param int $code code HTTP (400, 404, 409...)
+     * @param string $message message d'erreur renvoyé au client
+     */
+    private function sendError(int $code, string $message) {
+        http_response_code($code);
+        header("Content-Type: application/json");
+        echo json_encode(array('message' => $message));
+    }
+    
+    /**
      * Fournit la liste des types
      */
     public function listAll() {
@@ -72,30 +88,55 @@ class TypeApi extends Api {
     
     /**
      * Traite les données reçues pour créer un nouveau type
+     * Répond 400 si le nom est absent ou vide
      */
     public function addOne() {
-        $type = new Type($this->data['name']);
+        $name = trim((string) ($this->data['name'] ?? ''));
+        if ($name === '') {
+            $this->sendError(400, 'Missing name');
+            return;
+        }
+        $type = new Type($name);
         $dao = new TypeDao();
         $dao->create($type);
     }
     
     /**
      * Supprime un type en fonction de son id reçu
+     * Répond 404 si le type n'existe pas,
+     * 409 s'il est encore utilisé par un modèle
      * @param int $id du type
      */
     public function deleteOne(int $id) {
         $dao = new TypeDao();
-        $result = $dao->delete($id);
+        if ($dao->read($id) == null) {
+            $this->sendError(404, 'Not Found');
+            return;
+        }
+        try {
+            $dao->delete($id);
+        } catch (\DomainException $e) {
+            $this->sendError(409, 'Type is still used by a model');
+        }
     }
     
     /**
      * Update un type en fonction de son id reçu
+     * Répond 404 si le type n'existe pas, 400 si le nom est absent
      * @param int $id du type
      */
     public function updateOne(int $id) {
         $dao = new TypeDao();
-        $type = new Type($this->data['name'], $id);
-        $type = $dao->update($type);
+        if ($dao->read($id) == null) {
+            $this->sendError(404, 'Not Found');
+            return;
+        }
+        $name = trim((string) ($this->data['name'] ?? ''));
+        if ($name === '') {
+            $this->sendError(400, 'Missing name');
+            return;
+        }
+        $dao->update(new Type($name, $id));
     }
     
 }

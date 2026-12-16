@@ -6,7 +6,9 @@ use model\Type;
 
 /**
  * Classe DAO pour persistance des objets Type
- * @version 20261016
+ *
+ * @author Samson HOUNDEGLA
+ * @version 20261216
  */
 class TypeDao extends Dao {
     
@@ -76,12 +78,21 @@ class TypeDao extends Dao {
     /**
      * Suppression d'un type en fonction de son id
      * @param int $id du type
+     * @throws \DomainException si le type est encore référencé par un modèle
+     *         (violation de clé étrangère MariaDB, code 1451)
      */
     public function delete(int $id) {
         $req='DELETE FROM type WHERE id = :id';
         $statement = $this->connect->prepare($req);
         $statement->bindValue(':id', $id);
-        $statement->execute();
+        try {
+            $statement->execute();
+        } catch (\PDOException $e) {
+            if (isset($e->errorInfo[1]) && $e->errorInfo[1] == 1451) {
+                throw new \DomainException('Type is still used', 1451, $e);
+            }
+            throw $e;
+        }
     }
     
 }
