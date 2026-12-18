@@ -1,8 +1,8 @@
 <?php
 //Configuration base de données pour l'application EPI
 
-define('USER','vincent');
-define('PASSWD','');
+define('USER','admin');
+define('PASSWD','admin');
 define('BASE','epi');
 define('HOST','localhost');
 define('SGBD','mysql');
