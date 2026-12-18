@@ -16,7 +16,7 @@ spl_autoload_register('importClass');
 
 use api\ErrorApi;
 use api\ManufacturerApi;
-
+use api\ControlApi;
 
 /**
  * The requested route
@@ -33,6 +33,10 @@ switch ($route) {
         
     case 'manufacturers':
         new ManufacturerApi();
+        break;
+
+    case 'controls':
+        new ControlApi();
         break;
         
     default:

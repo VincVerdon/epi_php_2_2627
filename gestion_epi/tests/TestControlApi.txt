@@ -1,0 +1,105 @@
+
+1. Configuration Apache
+-----------------------
+# Se placer dans le projet
+cd /var/www/html/dev/epi_php_2_2627
+
+# Vérifier Apache et le module de réécriture
+sudo systemctl status apache2 --no-pager
+sudo apache2ctl -M | grep rewrite
+
+# Renommer htaccess si le point est absent
+mv gestion_epi/www/htaccess gestion_epi/www/.htaccess
+
+# Vérifier les règles de réécriture
+cat gestion_epi/www/.htaccess
+
+# Vérifier les autorisations Apache
+sudo grep -n -A 6 '<Directory' /etc/apache2/apache2.conf
+
+# Créer la configuration dédiée au projet
+sudo nano /etc/apache2/conf-available/gestion-epi.conf
+
+# Contenu du fichier :
+<Directory /var/www/html/dev/epi_php_2_2627/gestion_epi/www>
+    AllowOverride FileInfo
+    Options -Indexes +FollowSymLinks
+    Require all granted
+</Directory>
+
+# Activer, vérifier et recharger la configuration
+sudo a2enconf gestion-epi
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+
+2. Tests PHP
+------------
+# Vérifier la syntaxe
+php -l gestion_epi/model/Control.php
+php -l gestion_epi/dao/ControlDao.php
+php -l gestion_epi/api/ControlApi.php
+php -l gestion_epi/www/api.php
+
+# Tester le modèle et le DAO (base epi_control_test)
+php gestion_epi/tests/ControlTest.php
+php gestion_epi/tests/ControlDaoTest.php
+php gestion_epi/tests/ControlDaoErrorTest.php
+
+3. Tests API REST
+-----------------
+# Définir l'adresse de base dans le terminal
+BASE_URL="http://localhost/dev/epi_php_2_2627/gestion_epi/www"
+
+# Tester le routage PHP sans réécriture (200)
+curl -i "$BASE_URL/api.php?route=controls"
+
+# GET : tous les contrôles (200)
+curl -i "$BASE_URL/api/controls"
+
+# GET : un contrôle précis (200)
+curl -i "$BASE_URL/api/controls/1-10-2026-12-18"
+
+# Avant les écritures : vérifier que db.conf utilise epi_control_test.
+# Vérifier que le contrôle temporaire est absent (404)
+curl -i "$BASE_URL/api/controls/1-10-2026-12-20"
+
+# POST : créer le contrôle temporaire (201)
+curl -i -X POST "$BASE_URL/api/controls" -H 'Content-Type: application/json' -d '{"id_user":1,"id_material":10,"date":"2026-12-20","report":"API test report","is_exceptional":false}'
+
+# PUT : modifier le contrôle temporaire (200)
+curl -i -X PUT "$BASE_URL/api/controls/1-10-2026-12-20" -H 'Content-Type: application/json' -d '{"report":"Updated API report","is_exceptional":true}'
+
+# GET : vérifier la modification (200)
+curl -i "$BASE_URL/api/controls/1-10-2026-12-20"
+
+# DELETE : supprimer uniquement le contrôle temporaire créé ci-dessus (204)
+curl -i -X DELETE "$BASE_URL/api/controls/1-10-2026-12-20"
+
+# GET : vérifier la suppression (404)
+curl -i "$BASE_URL/api/controls/1-10-2026-12-20"
+
+4. Tests d'erreurs (codes attendus, validation restante)
+-------------------------------------------------------
+# Contrôle inexistant (404)
+curl -i "$BASE_URL/api/controls/999999-999999-2026-12-18"
+
+# Clé incorrecte (400)
+curl -i "$BASE_URL/api/controls/abc"
+
+# Date invalide (400)
+curl -i "$BASE_URL/api/controls/1-10-2026-02-30"
+
+# Doublon (409)
+curl -i -X POST "$BASE_URL/api/controls" -H 'Content-Type: application/json' -d '{"id_user":1,"id_material":10,"date":"2026-12-18","report":"Duplicate test","is_exceptional":false}'
+
+# Utilisateur inexistant (400)
+curl -i -X POST "$BASE_URL/api/controls" -H 'Content-Type: application/json' -d '{"id_user":999999,"id_material":10,"date":"2026-12-18","report":"Invalid user test","is_exceptional":false}'
+
+# Rapport vide (400)
+curl -i -X POST "$BASE_URL/api/controls" -H 'Content-Type: application/json' -d '{"id_user":1,"id_material":10,"date":"2026-12-18","report":"","is_exceptional":false}'
+
+# JSON invalide, après ajout du catch TypeError (400)
+curl -i -X POST "$BASE_URL/api/controls" -H 'Content-Type: application/json' -d '{"id_user":'
+
+# Méthode non autorisée (405)
+curl -i -X PATCH "$BASE_URL/api/controls"
