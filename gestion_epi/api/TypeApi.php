@@ -22,7 +22,13 @@ class TypeApi extends Api {
     public function __construct() {
         
         //Appel constructeur classe mère Api
-        parent::__construct();
+        //Un corps JSON absent ou invalide provoque une TypeError dans Api
+        try {
+            parent::__construct();
+        } catch (\TypeError $e) {
+            $this->sendError(400, 'Invalid JSON body');
+            return;
+        }
         
         /**
          * l'option doit être un id. On tente la transformation

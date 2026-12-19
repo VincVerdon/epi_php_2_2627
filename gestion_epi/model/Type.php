@@ -5,14 +5,25 @@ namespace model;
 /**
  * Classe métier représentant les types de matériel (type)
  * Exemples : mousqueton, corde, casque...
- * @version 20261016
+ *
+ * @brief Type de matériel d'EPI, identifié par un id et un nom
+ * @author Samson HOUNDEGLA
+ * @version 20261216
  */
 class Type implements \JsonSerializable {
     
+    /** @var int|null identifiant en base (null tant que non enregistré) */
     private ?int $id;
+    
+    /** @var string|null nom du type */
     private ?string $name;
     
     
+    /**
+     * Constructeur d'un type
+     * @param string|null $name nom du type
+     * @param int|null $id identifiant du type (null pour un nouveau type)
+     */
     public function __construct(?string $name=null, ?int $id=null) {
         $this->id = $id;
         $this->name = $name;
@@ -29,7 +40,9 @@ class Type implements \JsonSerializable {
     
     /**
      * Fournit la représentation JSON d'un type
+     * Clés produites : id, name
      * @see 'JsonSerializable::jsonSerialize()
+     * @return array tableau associatif id / name
      */
     #[\ReturnTypeWillChange]
     public function jsonSerialize() {
@@ -42,7 +55,7 @@ class Type implements \JsonSerializable {
     
     
     /**
-     * @return int
+     * @return int|null identifiant du type
      */
     public function getId()
     {
@@ -50,7 +63,7 @@ class Type implements \JsonSerializable {
     }
     
     /**
-     * @param int $id
+     * @param int $id identifiant du type
      */
     public function setId($id)
     {
@@ -59,7 +72,7 @@ class Type implements \JsonSerializable {
     
     
     /**
-     * @return string
+     * @return string|null nom du type
      */
     public function getName()
     {
@@ -67,7 +80,7 @@ class Type implements \JsonSerializable {
     }
     
     /**
-     * @param string $name
+     * @param string $name nom du type
      */
     public function setName($name)
     {
