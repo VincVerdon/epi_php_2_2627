@@ -422,3 +422,149 @@
         flex-wrap: wrap;
     }
 }
+
+/* =========================================
+   READ-ONLY FORM FIELDS
+   ========================================= */
+
+.control-form input[readonly] {
+    background: #f1f5f9;
+    color: #64748b;
+    border-color: #e2e8f0;
+    cursor: not-allowed;
+}
+
+.control-form input[readonly]:focus {
+    border-color: #e2e8f0;
+    box-shadow: none;
+}
+
+
+/* =========================================
+   SEARCH FILTERS
+   ========================================= */
+
+.filter-form {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+}
+
+.filter-form h2 {
+    color: var(--primary);
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.filter-form button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.control-toolbar {
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.result-count {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* =========================================
+   PAGINATION
+   ========================================= */
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 18px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.pagination-info {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.pagination-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.page-link {
+    display: inline-block;
+    min-width: 35px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-align: center;
+    color: var(--primary);
+    font-size: 13px;
+}
+
+.page-link:hover {
+    background: #e2e8f0;
+}
+
+.page-link.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--white);
+    font-weight: 600;
+}
+
+/* =========================================
+   RESPONSIVE FILTERS
+   ========================================= */
+
+@media (max-width: 1000px) {
+
+    .filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pagination,
+    .control-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .filter-actions {
+        flex-wrap: wrap;
+    }
+}
+
+
+
+

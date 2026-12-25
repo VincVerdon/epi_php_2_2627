@@ -14,50 +14,231 @@ use PDOException;
 class ControlCtrl extends Controller
 {
     
-    public function __construct()
-    {
-        parent::__construct();
 
-        if ($this->method === 'GET'
-            && $this->action === '') {
 
-            $this->listAll();
+    
+public function __construct()
+{
+    parent::__construct();
 
-        } elseif ($this->method === 'GET'
-            && $this->action === 'detail') {
+    if ($this->method === 'GET'
+        && $this->action === '') {
 
-            $this->listOne();
+        $this->listAll();
 
-        } elseif ($this->method === 'GET'
-            && $this->action === 'add') {
+    } elseif ($this->method === 'GET'
+        && $this->action === 'detail') {
 
-            $this->addForm();
+        $this->listOne();
 
-        } elseif ($this->method === 'POST'
-            && $this->action === 'add') {
+    } elseif ($this->method === 'GET'
+        && $this->action === 'add') {
 
-            $this->addProcessing();
+        $this->addForm();
 
-        } else {
+    } elseif ($this->method === 'POST'
+        && $this->action === 'add') {
 
-            $this->error404();
-        }
+        $this->addProcessing();
+
+    } elseif ($this->method === 'GET'
+        && $this->action === 'update') {
+
+        $this->updateForm();
+
+    } elseif ($this->method === 'POST'
+        && $this->action === 'update') {
+
+        $this->updateProcessing();
+
+    } else {
+
+        $this->error404();
     }
+}
+
 
 
     /**
      * Displays all controls.
      */
-    public function listAll(): void
-    {
-        $dao = new ControlDao();
+   
+/**
+ * Displays filtered and paginated controls.
+ */
+public function listAll(): void
+{
+    $filters = [];
+    $error = '';
 
-        $controls_list = $dao->readAll();
+    // Validate identifiers.
 
-        $view = new ControlView();
+    foreach (['id_material', 'id_user'] as $field) {
 
-        $view->listAll($controls_list);
+        $value = $_GET[$field] ?? '';
+
+        if ($value === '') {
+            continue;
+        }
+
+        $id = is_string($value)
+            ? filter_var(
+                $value,
+                FILTER_VALIDATE_INT,
+                ['options' => [
+                    'min_range' => 1,
+                    'max_range' => 2147483647
+                ]]
+            )
+            : false;
+
+        if ($id === false) {
+
+            $error = 'Identifiant invalide.';
+
+        } else {
+
+            $filters[$field] = $id;
+        }
     }
+
+    // Validate control type.
+
+    $type = $_GET['is_exceptional'] ?? '';
+
+    if ($type !== '') {
+
+        if (in_array($type, ['0', '1'], true)) {
+
+            $filters['is_exceptional'] =
+                $type === '1';
+
+        } else {
+
+            $error = 'Type de contrôle invalide.';
+        }
+    }
+
+    // Validate date filters.
+
+    foreach (['date_start', 'date_end'] as $field) {
+
+        $date = $_GET[$field] ?? '';
+
+        if ($date === '') {
+            continue;
+        }
+
+        if (
+            is_string($date)
+            && $this->isValidDate($date)
+        ) {
+
+            $filters[$field] = $date;
+
+        } else {
+
+            $error = 'Date de recherche invalide.';
+        }
+    }
+
+    // Validate the date interval.
+
+    if (
+        isset($filters['date_start'])
+        && isset($filters['date_end'])
+        && $filters['date_start']
+            > $filters['date_end']
+    ) {
+
+        $error =
+            'La date de début doit précéder '
+            . 'ou être égale à la date de fin.';
+    }
+
+    // Validate report search.
+
+    $report = $_GET['report'] ?? '';
+
+    if (!is_string($report)) {
+
+        $error = 'Recherche invalide.';
+
+    } elseif (strlen($report) > 255) {
+
+        $error = 'Mot-clé trop long.';
+
+    } elseif (trim($report) !== '') {
+
+        $filters['report'] = trim($report);
+    }
+
+    // Validate pagination.
+
+    $page_value = $_GET['page'] ?? '1';
+
+    $page = is_string($page_value)
+        ? filter_var(
+            $page_value,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        )
+        : false;
+
+    if ($page === false) {
+        $page = 1;
+    }
+
+    $limit = 5;
+
+    $dao = new ControlDao();
+
+    $statistics = $dao->getStatistics();
+
+    if ($error !== '') {
+
+        http_response_code(400);
+
+        $controls_list = [];
+        $total_results = 0;
+        $total_pages = 1;
+        $page = 1;
+
+    } else {
+
+        $total_results =
+            $dao->countFiltered($filters);
+
+        $total_pages = max(
+            1,
+            (int) ceil($total_results / $limit)
+        );
+
+        $page = min($page, $total_pages);
+
+        $offset = ($page - 1) * $limit;
+
+        $controls_list = $dao->search(
+            $filters,
+            $limit,
+            $offset
+        );
+    }
+
+    $view = new ControlView();
+
+    $view->listAll(
+        $controls_list,
+        $statistics,
+        $filters,
+        $page,
+        $total_pages,
+        $total_results,
+        $limit,
+        $error
+    );
+}
+
 
     /**
      * Parses and validates a composite key.
@@ -383,6 +564,257 @@ class ControlCtrl extends Controller
         exit;
     }
 
+
+/**
+ * Retrieves a control using the composite key
+ * provided in the URL.
+ *
+ * @return Control|null The selected control.
+ */
+private function getControlFromKey(): ?Control
+{
+    $key = $_GET['key'] ?? '';
+
+    if (!is_string($key)) {
+        return null;
+    }
+
+    $identifiers = $this->parseKey($key);
+
+    if ($identifiers === null) {
+        return null;
+    }
+
+    $dao = new ControlDao();
+
+    return $dao->read(
+        $identifiers['id_user'],
+        $identifiers['id_material'],
+        $identifiers['date']
+    );
+}
+
+
+/**
+ * Displays the control update form.
+ *
+ * @param array $data Previously submitted values.
+ * @param string $error Validation error message.
+ */
+public function updateForm(
+    array $data = [],
+    string $error = ''
+): void
+{
+    $control = $this->getControlFromKey();
+
+    if ($control === null) {
+
+        $this->error404();
+
+        return;
+    }
+
+    if (empty($_SESSION['control_csrf'])) {
+
+        $_SESSION['control_csrf'] =
+            bin2hex(random_bytes(32));
+    }
+
+    $view = new ControlView();
+
+    $view->updateForm(
+        $control,
+        $data,
+        $error,
+        $_SESSION['control_csrf']
+    );
+}
+
+/**
+ * Validates and updates an existing control.
+ */
+public function updateProcessing(): void
+{
+    // Verify the CSRF token.
+
+    $token = $_POST['csrf_token'] ?? '';
+
+    if (
+        !is_string($token)
+        || empty($_SESSION['control_csrf'])
+        || !hash_equals(
+            $_SESSION['control_csrf'],
+            $token
+        )
+    ) {
+        http_response_code(403);
+
+        $this->updateForm(
+            [],
+            'Requête non autorisée.'
+        );
+
+        return;
+    }
+
+    // Retrieve the existing control.
+
+    $control = $this->getControlFromKey();
+
+    if ($control === null) {
+
+        $this->error404();
+
+        return;
+    }
+
+    // Retrieve submitted values.
+
+    $data = [
+        'report' => $_POST['report'] ?? '',
+        'is_exceptional' =>
+            $_POST['is_exceptional'] ?? ''
+    ];
+
+    // Validate submitted field types.
+
+    foreach ($data as $value) {
+
+        if (!is_string($value)) {
+
+            http_response_code(400);
+
+            $this->updateForm(
+                [],
+                'Format des données invalide.'
+            );
+
+            return;
+        }
+    }
+
+    // Validate the report.
+
+    $report = trim($data['report']);
+
+    if ($report === '') {
+
+        $this->updateForm(
+            $data,
+            'Le rapport est obligatoire.'
+        );
+
+        return;
+    }
+
+    if (strlen($report) > 65535) {
+
+        $this->updateForm(
+            $data,
+            'Le rapport est trop long.'
+        );
+
+        return;
+    }
+
+    // Validate the control type.
+
+    if (!in_array(
+        $data['is_exceptional'],
+        ['0', '1'],
+        true
+    )) {
+
+        $this->updateForm(
+            $data,
+            'Type de contrôle invalide.'
+        );
+
+        return;
+    }
+
+    // Update the Control object.
+
+    $control->setReport($report);
+
+    $control->setIsExceptional(
+        $data['is_exceptional'] === '1'
+    );
+
+    // Save modifications in the database.
+
+    try {
+
+        $dao = new ControlDao();
+
+        if (!$dao->update($control)) {
+
+            $this->updateForm(
+                $data,
+                'Impossible de modifier le contrôle.'
+            );
+
+            return;
+        }
+
+    } catch (PDOException $error) {
+
+        error_log($error->getMessage());
+
+        http_response_code(500);
+
+        $this->updateForm(
+            $data,
+            'Une erreur de base de données est survenue.'
+        );
+
+        return;
+    }
+
+    // Build the composite key.
+
+    $key = $control->getIdUser()
+        . '-'
+        . $control->getIdMaterial()
+        . '-'
+        . $control->getDate();
+
+    // Redirect to the updated control.
+
+    header(
+        'Location: index.php?route=controls'
+        . '&action=detail&key='
+        . rawurlencode($key),
+        true,
+        303
+    );
+
+    exit;
+}
+
+
+/**
+ * Validates an ISO date.
+ */
+private function isValidDate(string $date): bool
+{
+    if (!preg_match(
+        '/^\d{4}-\d{2}-\d{2}$/D',
+        $date
+    )) {
+        return false;
+    }
+
+    $parts = explode('-', $date);
+
+    return (int) $parts[0] >= 1000
+        && checkdate(
+            (int) $parts[1],
+            (int) $parts[2],
+            (int) $parts[0]
+        );
+}
 
 
 }

@@ -1,0 +1,19 @@
+Protection CSRF
+curl -i -X POST \                                           
+"$BASE_URL/index.php?route=controls&action=add" \
+-d "id_user=1&id_material=10&date=2026-12-26&report=Test&is_exceptional=0"
+Result : 403 Forbiden
+
+curl -i -X POST \
+"$BASE_URL/index.php?route=controls&action=update&key=1-10-2026-12-18" \
+-d "report=Modification non autorisee&is_exceptional=0"
+
+curl -s -o /dev/null -w "%{http_code}\n" \
+"$BASE_URL/index.php?route=controls&action=update&key=999-999-2026-12-18"
+Result : 404 NOt Found
+
+
+curl -G -i "$BASE_URL/index.php" \
+--data-urlencode "route=controls" \
+--data-urlencode "id_material=abc"
+result : 400 ad request
