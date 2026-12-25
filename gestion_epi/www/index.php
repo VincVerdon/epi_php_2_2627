@@ -1,4 +1,7 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 /**
  * index.php utilisé uniquement par l'appli Web
  * @author V. Verdon
@@ -15,6 +18,7 @@ spl_autoload_register('importClass');
 
 use view\DefaultView;
 use controller\ManufacturerCtrl;
+use controller\ControlCtrl;
 
 
 /**
@@ -37,6 +41,9 @@ switch ($route) {
     case 'manufacturers':
         
         $ctrl = new ManufacturerCtrl();
+        break;
+    case 'controls':
+        $ctrl = new ControlCtrl();
         break;
             
     default:

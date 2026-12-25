@@ -1,10 +1,22 @@
 
-</article>
+        </main>
 
-<footer>
-	<span>Conception R&T Company Châtellerault - 2023</span>
-	<img src="./pictures/rt.png" alt="R&T" />
-</footer>
+        <footer class="main-footer">
+
+            <p>
+                Gestion EPI &copy; <?= date('Y') ?>
+                — SAE 502
+            </p>
+
+            <p>
+                BUT Réseaux et Télécommunications
+            </p>
+
+        </footer>
+
+    </div>
+
+</div>
 
 </body>
 </html>

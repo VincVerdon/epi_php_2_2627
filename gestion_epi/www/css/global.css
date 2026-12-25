@@ -1,113 +1,420 @@
-@CHARSET "UTF-8";
 
-/*Global page styles
--------------------------------------------------*/
+/* =========================================
+   GLOBAL VARIABLES
+   ========================================= */
+
+:root {
+    --primary: #17263e;
+    --primary-light: #345477;
+    --background: #f1f5f9;
+    --white: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --sidebar-width: 250px;
+}
+
+/* =========================================
+   GENERAL RESET
+   ========================================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
 body {
-	background:url('../pictures/background.png');
-	font-family:sans-serif;
-	margin-left:auto;
-	margin-right:auto;
-	width:80%;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
 }
 
-
-/*Header styles
--------------------------------------------------*/
-header {
-	text-align:center;
-	font-size:160%;
-	/*background-color: #d5ffff;*/
-	background-color: #000;
-	color:#4B7B87;
-	box-shadow: inset 0 0 20px #d5ffff;
-	border-top-left-radius:30px;
-	border-top-right-radius:30px;
+a {
+    color: inherit;
+    text-decoration: none;
 }
 
-header img {
-	float:left;
-	margin: 20px;
+/* =========================================
+   APPLICATION LAYOUT
+   ========================================= */
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
 }
 
-
-/*Menu styles
------------------------------------------------------*/
-nav {
-	text-align: left;
+.main-layout {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
 }
 
-nav li {
-	display:inline;
+/* =========================================
+   SIDEBAR
+   ========================================= */
+
+.sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    background: var(--primary);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
 }
 
-nav #select {
-	background:#fff;
-	color:#444;
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 30px;
 }
 
-nav a {
-	text-decoration:none;
-	color:#fff;
-	background:#444;
-	padding-left:20px;
-	padding-right:20px;
-	padding-top:5px;
-	padding-bottom:5px;
-	border-radius:10px;
-	margin-left:10px;
+.sidebar-brand img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
 }
 
-nav a:hover {
-	background:#999;
+.sidebar-brand h2 {
+    font-size: 19px;
 }
 
-
-/*Content styles
----------------------------------------------------*/
-article {
-	text-align:justify;
-	padding:10px;
-	padding-bottom:20px;
-	color:#000;
+.sidebar-brand span {
+    font-size: 11px;
+    color: #94a3b8;
 }
 
-article  section {
-	background-color: white;
-	padding: 5px;
-	margin-bottom: 10px;
-	border-radius: 10px;
+.sidebar-nav {
+    flex: 1;
 }
 
-
-/*Footer styles
--------------------------------------------------------*/
-footer {
-	padding:3px;
-	text-align:center;
-	color: white;
-	font-size:75%;
-	background:#000;
-	border-bottom-left-radius:30px;
-	border-bottom-right-radius:30px;
-	box-shadow: inset 0 0 20px #d5ffff;
+.menu-title {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
 }
 
-footer img {
-	height:50px;
-	vertical-align:middle;
-	margin-left: 10px;
+.nav-link {
+    display: block;
+    padding: 12px 14px;
+    margin-bottom: 5px;
+    border-radius: 6px;
+    color: #e2e8f0;
+    transition: background 0.2s;
 }
 
-
-/*Form styles
--------------------------------------------------------*/
-.radio_button {
-	margin-right: 20px;
+.nav-link:hover {
+    background: #263b56;
 }
 
+.nav-link.active {
+    background: var(--primary-light);
+    color: var(--white);
+    font-weight: bold;
+}
 
-/*Notification zone styles
--------------------------------------------------------*/
-#notification {
-	color: green;
+.sidebar-footer {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #334155;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* =========================================
+   TOPBAR
+   ========================================= */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    min-height: 70px;
+    padding: 15px 30px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+}
+
+.topbar-title {
+    font-weight: 600;
+}
+
+.topbar-profile {
+    color: var(--muted);
+}
+
+/* =========================================
+   MAIN CONTENT
+   ========================================= */
+
+.main-content {
+    flex: 1;
+    padding: 30px;
+    min-width: 0;
+}
+
+/* =========================================
+   FOOTER
+   ========================================= */
+
+.main-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 18px 30px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 768px) {
+
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .menu-title {
+        width: 100%;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        padding: 15px;
+    }
+
+    .topbar,
+    .main-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 15px;
+    }
+}
+
+/* =========================================
+   CONTROL PAGE
+   ========================================= */
+
+.control-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.page-heading h1 {
+    font-size: 28px;
+    color: var(--primary);
+    margin-bottom: 5px;
+}
+
+.page-heading p {
+    color: var(--muted);
+}
+
+/* =========================================
+   STATISTICS
+   ========================================= */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    border-left: 4px solid var(--primary-light);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.stat-card span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.stat-card strong {
+    font-size: 32px;
+    color: var(--primary);
+}
+
+.periodic-card {
+    border-left-color: #16a34a;
+}
+
+.periodic-card strong {
+    color: #16a34a;
+}
+
+.exceptional-card {
+    border-left-color: #d97706;
+}
+
+.exceptional-card strong {
+    color: #d97706;
+}
+
+/* =========================================
+   TOOLBAR
+   ========================================= */
+
+.control-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.btn-primary {
+    display: inline-block;
+    background: var(--primary);
+    color: var(--white);
+    padding: 12px 18px;
+    border-radius: 7px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background: var(--primary-light);
+}
+
+/* =========================================
+   CONTROL TABLE
+   ========================================= */
+
+.table-container {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+.control-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.control-table th {
+    background: #f8fafc;
+    color: #475569;
+    padding: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+}
+
+.control-table td {
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.control-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.control-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* =========================================
+   CONTROL TYPE BADGES
+   ========================================= */
+
+.control-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-periodic {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.badge-exceptional {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* =========================================
+   ACTION BUTTONS
+   ========================================= */
+
+.table-actions {
+    white-space: nowrap;
+}
+
+.btn-action {
+    display: inline-block;
+    padding: 7px 12px;
+    margin-right: 5px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--primary);
+    font-size: 12px;
+    transition: background 0.2s;
+}
+
+.btn-action:hover {
+    background: #e2e8f0;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px !important;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 900px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .control-table {
+        min-width: 650px;
+    }
 }
